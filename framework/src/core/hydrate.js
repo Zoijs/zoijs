@@ -101,11 +101,18 @@ export function matchTemplate(tpl, parent, before, end) {
 // ---- outcome of the current mount(…, { hydrate: true }) -----------------------
 
 let status = null;
-export const beginHydration = () => (status = { mismatches: 0, root: false });
+let edits = new Set(); // controls the user changed before the app loaded (ZJ-01)
+export const beginHydration = () => (status = { mismatches: 0, root: false, edited: (edits = new Set()) });
 export const endHydration = () => {
   const s = status;
   status = null;
-  return { status: s.root ? "client-rendered" : s.mismatches ? "recovered" : "hydrated", mismatches: s.mismatches };
+  return { status: s.root ? "client-rendered" : s.mismatches ? "recovered" : "hydrated", mismatches: s.mismatches, edited: s.edited.size };
+};
+// After a completed render, each edited control fires its edit's events: the app's handlers update its state.
+const reconcile = () => {
+  const done = edits;
+  edits = new Set();
+  for (const el of done) if (el.isConnected) for (const t of ["input", "change"]) el.dispatchEvent(new Event(t, { bubbles: true }));
 };
 
 /** Count a recovered mismatch; in dev, say where and why (names and kinds, never values). */
@@ -194,9 +201,17 @@ function ownItems(items) {
   });
 }
 
-// Has the user changed this server-rendered control's value / checked state?
-const edited = (el, name) =>
-  name === "value" ? "defaultValue" in el && el.value !== el.defaultValue : name === "checked" && el.checked !== el.defaultChecked;
+// Has the user changed this server-rendered control? A <select> against the option it shows untouched.
+const changed = (el, name) => {
+  if (name === "checked") return el.checked !== el.defaultChecked;
+  if (name !== "value") return false;
+  if (el.localName !== "select") return "defaultValue" in el && el.value !== el.defaultValue;
+  const o = [...el.options];
+  let i = -1;
+  o.forEach((x, j) => x.defaultSelected && (i = j));
+  return el.multiple ? o.some((x) => x.selected !== x.defaultSelected) : el.selectedIndex !== (i < 0 ? o.findIndex((x) => !x.disabled) : i);
+};
+const edited = (el, name) => changed(el, name) && (status?.edited.add(el), true);
 
 // A hydrating mount() calls begin() and end() around its render. begin() hands the renderer its
 // hydration functions, in setHydration()'s order. Only index.js's mount() references this.
@@ -206,4 +221,5 @@ export const hydrator = {
     beginHydration();
   },
   end: endHydration,
+  reconcile,
 };

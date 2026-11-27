@@ -26,6 +26,11 @@
 //   33,247 B (18 files) → 33.5 KB. The standard rows hold unchanged budgets: hydration moved into
 //   hydrate.js costs the standard build +112 B bundled and +766 B unbundled (the moved code
 //   compresses less well on its own); the lean build saves ~1.07 KB bundled, ~2.6 KB unbundled.
+//   2026-11-26 (ZJ-01, P0: edits made before hydration reach the app; reviewed and approved by the
+//   owner): the fix costs the standard build +229 B bundled (minimal app 11,041 → 11,270 B) and +470 B
+//   unbundled (production entry 36,660 → 37,130 B), measured against origin/main fde17dc; the lean rows
+//   change by +19 B (mount.js) and stay under budget. Bundled minimal app 11 KB → 11.125 KB (11,392 B);
+//   unbundled production entry 36 KB → 36.5 KB (37,376 B). No other budget changes.
 
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { gzipSync } from "node:zlib";
@@ -40,12 +45,12 @@ const KB = 1024;
 // [label, budget (gzip bytes), how it's measured]
 const BUNDLED = [
   { label: "bundled · whole API · production", budget: 11.5 * KB, conditions: ["production"], code: 'import * as z from "@zoijs/core"; globalThis.z = z;' },
-  { label: "bundled · minimal app · production", budget: 11 * KB, conditions: ["production"], code: MINIMAL() },
+  { label: "bundled · minimal app · production", budget: 11.125 * KB, conditions: ["production"], code: MINIMAL() },
   { label: "bundled · whole API · lean", budget: 10.5 * KB, conditions: ["zoijs-no-hydration", "production"], code: 'import * as z from "@zoijs/core"; globalThis.z = z;' },
   { label: "bundled · minimal app · lean", budget: 10 * KB, conditions: ["zoijs-no-hydration", "production"], code: MINIMAL() },
 ];
 const UNBUNDLED = [
-  { label: "unbundled · production entry (src/prod.js)", budget: 36 * KB, entry: "prod.js" },
+  { label: "unbundled · production entry (src/prod.js)", budget: 36.5 * KB, entry: "prod.js" },
   { label: "unbundled · lean production (src/lean-prod.js)", budget: 33.5 * KB, entry: "lean-prod.js" },
 ];
 

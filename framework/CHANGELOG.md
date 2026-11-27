@@ -6,6 +6,27 @@ All notable changes to Zoijs are documented here. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+- **Edits made before hydration reach the app (ZJ-01).** A form control the user changed before the
+  app's JavaScript arrived kept the change on screen, but the app's state still held the server value:
+  derived text disagreed with the field, a submit sent what the user had typed over, and a re-render of
+  the region put the server value back. Now, once a hydrating `mount()` completes, each such control
+  receives the `input` and `change` events the user's edit would have fired, so the app's own handlers
+  update its state. The events are synthetic (`isTrusted` is `false`) and run before `mount()` returns.
+- **A `<select>` the user changed before hydration keeps the choice.** It was overwritten by the bound
+  value at once, because the "did the user change this?" check knew only `defaultValue` /
+  `defaultChecked`; a select is now compared with the option it shows untouched.
+
+### Added
+- **`mount(…, { hydrate: true, reconcileEdits: false })`** keeps edits on screen without sending the
+  events (the 1.11.0 behaviour), and **`unmount.hydration.edited`** counts the controls the user had
+  changed. Typed in `MountOptions` and `HydrationResult`.
+
+### Size
+- The fix costs the standard build +229 B bundled (minimal app) and +470 B unbundled; the lean entry
+  +19 B. Two budgets were raised after review (minimal app 11 → 11.125 KB, unbundled production entry
+  36 → 36.5 KB); see `bench/size.mjs`.
+
 ## [1.11.0] — 2026-11-02
 
 Hydration that recovers instead of crashing, and a lean entry for apps that never hydrate. No

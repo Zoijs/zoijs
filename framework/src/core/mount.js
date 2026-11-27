@@ -14,13 +14,14 @@ import { createOwner, runWithOwner, disposeOwner } from "../reactivity/owner.js"
 /**
  * @param {Function|object} component  a component function, or an html() result
  * @param {Element|string}  target     a DOM element or a CSS selector
- * @param {{ hydrate?: boolean }} [options]  with `hydrate: true`, adopt the
+ * @param {{ hydrate?: boolean, reconcileEdits?: boolean }} [options]  with `hydrate: true`, adopt the
  *   server-rendered DOM already inside `target` instead of replacing it — the
  *   elements/attributes/events are reused in place (used by @zoijs/ssr's
  *   `hydrate()`). Parts that don't match are rendered on the client instead; the
- *   returned unmount() then carries `hydration: { status, mismatches }` where status is
+ *   returned unmount() then carries `hydration: { status, mismatches, edited }` where status is
  *   "hydrated" (all adopted), "recovered" (some parts re-rendered) or "client-rendered"
- *   (nothing usable: the whole target was rendered fresh). unmount() disposes everything.
+ *   (nothing usable: the whole target was rendered fresh); `edited` counts controls the user changed
+ *   first, which then get `input` + `change` (unless `reconcileEdits: false`). unmount() disposes everything.
  * @returns {Function} unmount
  */
 export function createMount(hydrator) {
@@ -43,6 +44,7 @@ export function createMount(hydrator) {
       if (hydrate) hydration = hydrator.end();
     }
     if (!hydrate) el.replaceChildren(node);
+    else if (options.reconcileEdits !== false) hydrator.reconcile();
 
     const unmount = () => {
       disposeOwner(owner);

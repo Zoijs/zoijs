@@ -75,6 +75,14 @@ export interface MountOptions {
    * A part that doesn't match is rendered on the client instead (see {@link HydrationResult}).
    */
   hydrate?: boolean;
+  /**
+   * With `hydrate`: a form control the user changed before the app loaded keeps the change, and once
+   * hydration is complete receives the `input` and `change` events their edit would have fired, so the
+   * app's own handlers update its state (default). `false` keeps the change on screen without telling the
+   * app — the 1.11.0 behaviour — for an app that reads such controls itself. The events are synthetic
+   * (`isTrusted` is false) and run before `mount()` returns.
+   */
+  reconcileEdits?: boolean;
 }
 
 /** How a `mount(…, { hydrate: true })` went. */
@@ -87,6 +95,8 @@ export interface HydrationResult {
   readonly status: "hydrated" | "recovered" | "client-rendered";
   /** How many parts were rendered on the client instead of adopted. */
   readonly mismatches: number;
+  /** How many form controls the user had changed before the app loaded (each kept its change). */
+  readonly edited: number;
 }
 
 /** Detaches the DOM and disposes all reactivity. After a hydrating mount, also says how it went. */

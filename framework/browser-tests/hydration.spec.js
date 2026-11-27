@@ -65,8 +65,32 @@ test("form controls in dynamic content keep identity, value, checked, selection 
     status: "hydrated", warnings: [], sameInput: true, sameTextarea: true, value: "typed by user", bio: "edited bio",
     checked: true, size: "m", focused: true, selection: [2, 5],
   });
+  // ZJ-01: the edited field's handler heard about the edit once, when hydration completed …
+  await expect(page.locator("#count")).toHaveText("1");
   await page.keyboard.type("!");
-  await expect(page.locator("#count")).toHaveText("1"); // the input handler was attached, once
+  await expect(page.locator("#count")).toHaveText("2"); // … and the input handler was attached, once
+  expect(await page.evaluate(() => window.__violations)).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+// ZJ-01: what a user typed, ticked or chose before the app loaded reaches the app's state — derived text, a
+// submit and the <select> agree with the screen (before: the state kept the server values and a select lost the
+// choice at once).
+test("edits made before the app loads reach its state", async ({ page }) => {
+  const errors = await open(page, "signup");
+  await page.fill("#who", "Grace");
+  await page.check("#ok");
+  await page.selectOption("#plan", "pro");
+  const r = await page.evaluate(() => {
+    const h = window.__hydrate("signup");
+    return { status: h.hydration.status, edited: h.hydration.edited, warnings: h.warnings };
+  });
+  expect(r).toEqual({ status: "hydrated", edited: 3, warnings: [] });
+  await expect(page.locator("#greet")).toHaveText("Hello Grace");
+  await expect(page.locator("#who")).toHaveValue("Grace");
+  await expect(page.locator("#plan")).toHaveValue("pro");
+  await page.click("#send");
+  await expect(page.locator("#sent")).toHaveText(JSON.stringify({ who: "Grace", agree: true, plan: "pro" }));
   expect(await page.evaluate(() => window.__violations)).toEqual([]);
   expect(errors).toEqual([]);
 });
@@ -94,7 +118,7 @@ test("a nested mismatch re-renders only that boundary", async ({ page }) => {
     const h = window.__hydrate("mismatchClient");
     return { hydration: h.hydration, h1Kept: document.querySelector("h1") === h1, inner: document.querySelector("section").innerHTML, warnings: h.warnings };
   });
-  expect(r.hydration).toEqual({ status: "recovered", mismatches: 1 });
+  expect(r.hydration).toEqual({ status: "recovered", mismatches: 1, edited: 0 });
   expect(r.h1Kept).toBe(true);
   expect(r.inner).toBe("<i>in<!--zoijs--></i><!--zoijs-->");
   expect(r.warnings).toEqual(["Zoijs hydration: different element in <section>; the client's version replaced it."]);

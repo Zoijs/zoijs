@@ -4,6 +4,11 @@ All notable changes to `@zoijs/ssr` are documented here.
 
 ## Unreleased
 
+### Added
+- **`hydrate(component, target, { reconcileEdits })`** passes the option to `@zoijs/core`'s `mount()`. With
+  core's next release, controls the user changed before hydration tell the app through its handlers
+  (ZJ-01); `{ reconcileEdits: false }` keeps the earlier behaviour. `HydrationResult` gains `edited`.
+
 ## 0.6.0 — 2026-11-02
 
 Hydration that adopts nested content in place — with `@zoijs/core` 1.11.0. No breaking changes.
