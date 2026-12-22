@@ -60,3 +60,27 @@ test("input-preservation: value survives reorder", async ({ page }) => {
   await page.getByRole("button", { name: "Reverse" }).click();
   await expect(page.locator("li", { hasText: "Row 2" }).locator("input")).toHaveValue("preserved");
 });
+
+test("load-data: loading → list; an error status is shown, not thrown away", async ({ page }) => {
+  await page.goto("/examples/load-data/");
+  await expect(page.locator("li")).toHaveCount(3);
+  await expect(page.locator(".loading")).toHaveCount(0);
+  await page.getByRole("button", { name: "Load a missing file" }).click();
+  await expect(page.locator(".error")).toContainText("the server answered 404");
+  await expect(page.locator("li")).toHaveCount(0);
+  await page.getByRole("button", { name: "Reload" }).click();
+  await expect(page.locator("li")).toHaveCount(3);
+  await expect(page.locator(".error")).toHaveCount(0);
+});
+
+test("form: submit without a reload; the message stays on the page", async ({ page }) => {
+  await page.goto("/examples/form/");
+  await page.getByRole("button", { name: "Subscribe" }).click();
+  await expect(page.locator(".message")).toHaveText("Please enter at least 2 characters");
+  await expect(page.locator(".message")).toHaveClass(/error/);
+  await page.locator('input[name="name"]').fill("Ada");
+  await page.locator("select").selectOption("yearly");
+  await page.getByRole("button", { name: "Subscribe" }).click();
+  await expect(page.locator(".message")).toHaveText("Welcome, Ada (yearly plan)!");
+  await expect(page).toHaveURL(/\/examples\/form\/$/);
+});
