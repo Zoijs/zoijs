@@ -51,7 +51,7 @@ export interface HydrateOptions {
  * is rendered on the client instead (never a crash); `unmount.hydration` says what happened.
  * A form control the user changed before the app loaded keeps the change, and the app's handlers hear
  * about it (see {@link HydrateOptions}).
- * (`hydration` needs the core release that adds hydration recovery — *(next release)*.)
+ * (`hydration` needs `@zoijs/core` 1.11.0+; its `edited` count, 1.12.0+.)
  */
 export function hydrate(component: Component, target: Element | string, options?: HydrateOptions): (() => void) & { readonly hydration?: HydrationResult };
 

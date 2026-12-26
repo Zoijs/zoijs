@@ -6,6 +6,11 @@ All notable changes to Zoijs are documented here. The format is based on
 
 ## [Unreleased]
 
+## [1.12.0] — 2026-12-26
+
+Form edits made before hydration now reach the app. No breaking changes: the nine functions and
+every subpath are unchanged, and the new behaviour can be switched off per mount.
+
 ### Fixed
 - **Edits made before hydration reach the app (ZJ-01).** A form control the user changed before the
   app's JavaScript arrived kept the change on screen, but the app's state still held the server value:
@@ -26,6 +31,20 @@ All notable changes to Zoijs are documented here. The format is based on
 - The fix costs the standard build +229 B bundled (minimal app) and +470 B unbundled; the lean entry
   +19 B. Two budgets were raised after review (minimal app 11 → 11.125 KB, unbundled production entry
   36 → 36.5 KB); see `bench/size.mjs`.
+
+### Migration notes
+- **Hydration can now fire your `input` and `change` handlers.** When the user changed a form control
+  before the app loaded, a hydrating `mount()` sends that control the `input` and `change` events the
+  edit would have fired, before `mount()` returns. Handlers that only update state need no change. A
+  handler with side effects — autosave, analytics, a `change` that submits or navigates — now runs for
+  those edits too; tell them apart with `event.isTrusted === false`, or pass
+  `mount(…, { hydrate: true, reconcileEdits: false })` to keep 1.11.0's behaviour (edits stay on screen,
+  the app isn't told).
+- **A `<select>` changed before hydration keeps the user's choice** instead of snapping back to the
+  bound value. Code that relied on the server value winning should read the select after `mount()`.
+- **`@zoijs/ssr`:** `hydrate()` accepts `{ reconcileEdits }` from its next release; until then
+  `hydrate()` uses core's default (edits reach the app). `unmount.hydration.edited` is available on
+  `mount()`'s result now.
 
 ## [1.11.0] — 2026-11-02
 
@@ -530,6 +549,8 @@ First stable release. The public API is frozen at seven functions.
   (Playwright), and TypeScript type tests.
 - No build step required at any point.
 
+[1.12.0]: https://github.com/Zoijs/zoijs/releases/tag/core-v1.12.0
+[1.11.0]: https://github.com/Zoijs/zoijs/releases/tag/core-v1.11.0
 [1.10.0]: https://github.com/Zoijs/zoijs/releases/tag/core-v1.10.0
 [1.9.0]: https://github.com/Zoijs/zoijs/releases/tag/core-v1.9.0
 [1.1.0]: https://github.com/Zoijs/zoijs/releases/tag/core-v1.1.0

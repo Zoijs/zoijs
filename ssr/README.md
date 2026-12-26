@@ -188,7 +188,7 @@ user's edit would have fired, so the app's own handlers bring its state in line 
 and a later re-render all see what the user entered). `unmount.hydration.edited` counts these controls.
 The events are synthetic (`event.isTrusted` is `false`); a `change` handler that submits or navigates
 will act on them. Pass `hydrate(App, "#app", { reconcileEdits: false })` to keep the edits on screen
-without telling the app (the `@zoijs/core` 1.11.0 behaviour) *(`@zoijs/core` next release)*.
+without telling the app (the `@zoijs/core` 1.11.0 behaviour) *(`@zoijs/core` 1.12.0+)*.
 
 #### When the server HTML doesn't match *(`@zoijs/core` 1.11.0+)*
 
