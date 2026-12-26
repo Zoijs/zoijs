@@ -29,6 +29,18 @@ export interface HydrationResult {
   readonly status: "hydrated" | "recovered" | "client-rendered";
   /** How many parts were rendered on the client instead of adopted. */
   readonly mismatches: number;
+  /** How many form controls the user had changed before the app loaded (each kept its change). */
+  readonly edited: number;
+}
+
+/** Options for {@link hydrate}. */
+export interface HydrateOptions {
+  /**
+   * A form control the user changed before the app loaded keeps the change and, once hydration is
+   * complete, receives the `input` and `change` events their edit would have fired, so the app's own
+   * handlers update its state (default). `false` keeps the change without telling the app.
+   */
+  reconcileEdits?: boolean;
 }
 
 /**
@@ -37,9 +49,11 @@ export interface HydrationResult {
  * instead of re-creating it — elements are reused and events/reactivity are attached
  * in place, with no full re-render and no flash. A part that doesn't match the server HTML
  * is rendered on the client instead (never a crash); `unmount.hydration` says what happened.
+ * A form control the user changed before the app loaded keeps the change, and the app's handlers hear
+ * about it (see {@link HydrateOptions}).
  * (`hydration` needs the core release that adds hydration recovery — *(next release)*.)
  */
-export function hydrate(component: Component, target: Element | string): (() => void) & { readonly hydration?: HydrationResult };
+export function hydrate(component: Component, target: Element | string, options?: HydrateOptions): (() => void) & { readonly hydration?: HydrationResult };
 
 /**
  * Serialize a value to a JSON string that is SAFE to embed inside a `<script>` tag

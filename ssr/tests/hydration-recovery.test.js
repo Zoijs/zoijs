@@ -70,7 +70,7 @@ test("matching HTML: every node is adopted, no warning, status 'hydrated'", () =
   assert.equal(host.querySelector("b"), b, "nested template element adopted");
   assert.equal(host.querySelector("b").firstChild, text, "nested text node adopted");
   assert.deepEqual(warnings, []);
-  assert.deepEqual(unmount.hydration, { status: "hydrated", mismatches: 0 });
+  assert.deepEqual(unmount.hydration, { status: "hydrated", mismatches: 0, edited: 0 });
   // The DOM ends up as a fresh mount builds it: only anchors, no start/item markers or attributes.
   assert.ok(comments(host).every((c) => c === "zoijs"), comments(host).join());
   assert.equal(markerAttrs(host), 0);
@@ -120,7 +120,7 @@ test("changed dynamic text: corrected IN PLACE (same node), warned, rest adopted
   assert.equal(host.querySelector("p").textContent, "keepCLIENT-VALUE");
   assert.equal(host.querySelector("b"), b);
   assert.equal(b.nextSibling, textNode, "the server's text node was kept and updated");
-  assert.deepEqual(unmount.hydration, { status: "recovered", mismatches: 1 });
+  assert.deepEqual(unmount.hydration, { status: "recovered", mismatches: 1, edited: 0 });
   assert.match(warnings[0], /different text in <p>/);
   assert.ok(!/VALUE/.test(warnings[0]), "values are never printed");
 });
@@ -161,7 +161,7 @@ test("nested mismatch: only the inner boundary is re-rendered; the outer keeps i
   assert.equal(host.querySelector("div"), div);
   assert.equal(host.querySelector("b"), null);
   assert.equal(host.querySelector("i").textContent, "in");
-  assert.deepEqual(unmount.hydration, { status: "recovered", mismatches: 1 });
+  assert.deepEqual(unmount.hydration, { status: "recovered", mismatches: 1, edited: 0 });
 });
 
 test("multiple boundaries: a mismatch in one leaves the others adopted", () => {
@@ -411,6 +411,10 @@ test("form controls inside dynamic content keep identity, value, checked state, 
 
   const unmount = hydrate(App, host);
   assert.equal(unmount.hydration.status, "hydrated");
+  // The three bound controls the user changed (the unbound <select> isn't the app's to hear about).
+  assert.equal(unmount.hydration.edited, 3);
+  // ZJ-01: the edited field's handler hears about the edit once, when hydration completes.
+  assert.equal(inputs, 1, "the edit reaches the app's handler once hydration is complete");
   assert.equal(host.querySelector("#name"), name, "same <input>");
   assert.equal(host.querySelector("#bio"), bio, "same <textarea>");
   assert.equal(name.value, "typed by user");
@@ -420,7 +424,7 @@ test("form controls inside dynamic content keep identity, value, checked state, 
   assert.equal(document.activeElement, name, "focus kept");
   assert.deepEqual([name.selectionStart, name.selectionEnd], [2, 5], "selection kept");
   name.dispatchEvent(new window.Event("input", { bubbles: true }));
-  assert.equal(inputs, 1, "handler attached after hydration, once");
+  assert.equal(inputs, 2, "handler attached after hydration, once");
   unmount();
   host.remove();
 });

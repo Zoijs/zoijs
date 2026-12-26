@@ -275,10 +275,14 @@ export function serialize(value) {
  * re-creating it. The server's elements are reused exactly and their events +
  * reactive attributes are attached in place — no full re-render, no flash. Returns
  * an `unmount()`. (Thin wrapper over the core's `mount(..., { hydrate: true })`.)
+ * A form control the user changed before the app loaded keeps the change and, once hydration is
+ * complete, receives the `input` and `change` events their edit would have fired, so the app's own
+ * handlers update its state; pass `{ reconcileEdits: false }` to keep the change without telling the app.
  * @param {Function|object} component
  * @param {Element|string} target
+ * @param {{ reconcileEdits?: boolean }} [options]
  * @returns {() => void} unmount
  */
-export function hydrate(component, target) {
-  return mount(component, target, { hydrate: true });
+export function hydrate(component, target, options) {
+  return mount(component, target, { ...options, hydrate: true });
 }

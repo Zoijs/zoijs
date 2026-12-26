@@ -76,10 +76,15 @@ unmount();
 const hydrated = mount(App, "#app", { hydrate: true });
 const status: "hydrated" | "recovered" | "client-rendered" | undefined = hydrated.hydration?.status;
 const mismatches: number | undefined = hydrated.hydration?.mismatches;
+const edited: number | undefined = hydrated.hydration?.edited; // ZJ-01: controls the user changed first
+void edited;
+mount(App, "#app", { hydrate: true, reconcileEdits: false });
+// @ts-expect-error — reconcileEdits is a boolean
+mount(App, "#app", { hydrate: true, reconcileEdits: "no" });
 void status;
 void mismatches;
 // @ts-expect-error — the result is read-only
-hydrated.hydration = { status: "hydrated", mismatches: 0 };
+hydrated.hydration = { status: "hydrated", mismatches: 0, edited: 0 };
 mount(html`<p>hi</p>`, document.body);
 // @ts-expect-error — mount needs a target
 mount(App);

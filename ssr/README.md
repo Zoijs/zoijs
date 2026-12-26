@@ -181,11 +181,14 @@ script arrived survives: typed text, ticked boxes, the selected option, focus an
 selection. *(`@zoijs/ssr` 0.6.0 with `@zoijs/core` 1.11.0+; earlier cores adopt only the outermost
 template and re-render everything dynamic inside it — the page still works.)*
 
-A form control the user already changed keeps the user's value: its bound `value` / `checked`
-is not written on hydration. **Caveat:** the app's state still holds the server value until the
-next `input` event, and if that state changes for another reason first, the binding writes it and
-replaces the user's edit. If that can happen in your app, read the field's value into state after
-`hydrate()` returns. (Reconciling edited controls into state automatically is planned.)
+A form control the user already changed keeps the user's value — its bound `value` / `checked` (or a
+`<select>`'s chosen option) is not written on hydration — and the app hears about it: once hydration is
+complete, before `hydrate()` returns, each such control receives the `input` and `change` events the
+user's edit would have fired, so the app's own handlers bring its state in line (derived text, a submit
+and a later re-render all see what the user entered). `unmount.hydration.edited` counts these controls.
+The events are synthetic (`event.isTrusted` is `false`); a `change` handler that submits or navigates
+will act on them. Pass `hydrate(App, "#app", { reconcileEdits: false })` to keep the edits on screen
+without telling the app (the `@zoijs/core` 1.11.0 behaviour) *(`@zoijs/core` next release)*.
 
 #### When the server HTML doesn't match *(`@zoijs/core` 1.11.0+)*
 
