@@ -150,6 +150,15 @@ test("1.9.0's migration notes cover its material changes", () => {
   }
 });
 
+test("1.12.0's migration notes cover its behavior changes", () => {
+  const notes = coreSection("1.12.0");
+  assert.match(notes, /### Migration notes/);
+  // synthetic events after hydration, how to tell them apart / opt out, the select, the ssr pairing
+  for (const topic of ["isTrusted", "reconcileEdits: false", "<select>", "@zoijs/ssr", "unmount.hydration.edited"]) {
+    assert.ok(notes.includes(topic), `1.12.0 migration notes mention ${topic}`);
+  }
+});
+
 test("1.11.0's migration notes cover its behavior changes", () => {
   const notes = coreSection("1.11.0");
   assert.match(notes, /### Migration notes/);
