@@ -2,6 +2,15 @@
 
 All notable changes to `create-zoijs` are documented here.
 
+## 0.3.2 — 2026-12-26
+
+### Changed
+- **New apps use `@zoijs/core` 1.12.0.** Package templates depend on `^1.12.0` and the `minimal`
+  template loads core 1.12.0 from jsDelivr with an integrity hash for every module file
+  (`core-cdn.json`, regenerated from the published tarball). 1.12.0 makes form edits made before
+  hydration reach the app — see the core CHANGELOG. Templates are otherwise unchanged; existing apps
+  are unaffected.
+
 ## 0.3.1 — 2026-11-02
 
 ### Changed
