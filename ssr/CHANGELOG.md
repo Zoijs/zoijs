@@ -4,10 +4,20 @@ All notable changes to `@zoijs/ssr` are documented here.
 
 ## Unreleased
 
+## 0.7.0 — 2026-12-26
+
+Form edits made before hydration reach the app — with `@zoijs/core` 1.12.0. No breaking changes.
+
 ### Added
 - **`hydrate(component, target, { reconcileEdits })`** passes the option to `@zoijs/core`'s `mount()`. With
-  core's next release, controls the user changed before hydration tell the app through its handlers
+  core 1.12.0, controls the user changed before hydration tell the app through its handlers
   (ZJ-01); `{ reconcileEdits: false }` keeps the earlier behaviour. `HydrationResult` gains `edited`.
+
+### Upgrading
+- **Upgrade `@zoijs/core` to 1.12.0 on the client to get the new behaviour.** Core 1.12.0 makes
+  hydration send `input`/`change` to controls the user edited early, whichever `@zoijs/ssr` you use;
+  0.7.0 adds the switch to turn that off. With an older core, `reconcileEdits` is ignored and
+  `edited` is absent — nothing breaks, so the `@zoijs/core` peer range stays `^1.9.0`.
 
 ## 0.6.0 — 2026-11-02
 
